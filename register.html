@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NutriConnect Login & Register</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: url('lo7.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  .container {
+    backdrop-filter: blur(10px);
+    background-color: rgba(255,255,255,0.9);
+    padding: 30px 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    width: 360px;
+    max-width: 95%;
+    text-align: center;
+  }
+  .tabs {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+  }
+  .tab {
+    flex: 1;
+    cursor: pointer;
+    padding: 10px 0;
+    border-radius: 8px;
+    font-weight: bold;
+    background: #eee;
+    margin: 0 5px;
+    text-align: center;
+    transition: 0.3s;
+  }
+  .tab.active { background: #2575fc; color: white; }
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+  input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  button {
+    background: linear-gradient(90deg,#2575fc,#6a11cb);
+    color:white;
+    border:none;
+    cursor:pointer;
+    transition: 0.3s;
+  }
+  button:hover { transform: scale(1.03); }
+  .error { color: red; font-size: 14px; display:none; margin: 5px 0 10px 0; text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('login', event)">Login</div>
+    <div class="tab" onclick="showTab('register', event)">Register</div>
+  </div>
+
+  <!-- Login Form -->
+  <div class="form-section active" id="login">
+    <h2>Login</h2>
+    <input type="email" id="login-email" placeholder="Email" />
+    <input type="password" id="login-password" placeholder="Password" />
+    <p class="error" id="login-error"></p>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Register Form -->
+  <div class="form-section" id="register">
+    <h2>Register</h2>
+    <input type="text" id="reg-username" placeholder="Username" />
+    <input type="email" id="reg-email" placeholder="Email" />
+    <input type="password" id="reg-password" placeholder="Password (min 6 chars)" />
+    <select id="reg-role">
+      <option value="user" selected>User</option>
+    </select>
+    <p class="error" id="register-error"></p>
+    <button onclick="register()">Register</button>
+  </div>
+</div>
+
+<script>
+function showTab(tabName, event) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".form-section").forEach(f => f.classList.remove("active"));
+  document.getElementById(tabName).classList.add("active");
+  event.target.classList.add("active");
+}
+
+// LOGIN
+async function login() {
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value.trim();
+  const error = document.getElementById("login-error");
+  const loginBtn = document.querySelector("#login button");
+
+  if (!email || !password) {
+    error.style.display = "block";
+    error.textContent = "Please fill all fields.";
+    return;
+  }
+  error.style.display = "none";
+  loginBtn.disabled = true;
+
+  try {
+    const res = await fetch('http://127.0.0.1:5000/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || "Login failed");
+      return;
+    }
+
+    const profileRes = await fetch('http://127.0.0.1:5000/user/profile');
+    const profileData = await profileRes.json();
+
+    if (profileRes.ok) {
+      const role = profileData.role || "user";
+      localStorage.setItem("email", email);
+      localStorage.setItem("role", role);
+
+      if (role === "admin") {
+        window.location.href = "admindashboard.html";
+      } else {
+        window.location.href = "userdashboard.html";
+      }
+    } else {
+      alert(profileData.error || "Failed to fetch user profile");
+    }
+  } catch (err) {
+    alert("Network error: " + err);
+  } finally {
+    loginBtn.disabled = false;
+  }
+}
+
+// REGISTER
+async function register() {
+  const username = document.getElementById("reg-username").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
+  const role = document.getElementById("reg-role").value;
+  const error = document.getElementById("register-error");
+  const registerBtn = document.querySelector("#register button");
+
+  error.style.display = "none";
+  registerBtn.disabled = true;
+
+  if (!username || !email || !password || !role) {
+    error.style.display = "block";
+    error.textContent = "Please fill all fields.";
+    registerBtn.disabled = false;
+    return;
+  }
+  if (password.length < 6) {
+    error.style.display = "block";
+    error.textContent = "Password must be at least 6 characters.";
+    registerBtn.disabled = false;
+    return;
+  }
+
+  try {
+    const res = await fetch('http://127.0.0.1:5000/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password, role })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert(data.message);
+      showTab('login', document.querySelector(".tab.active"));
+    } else {
+      error.style.display = "block";
+      error.textContent = data.error || "Registration failed.";
+    }
+  } catch (err) {
+    error.style.display = "block";
+    error.textContent = "Network error: " + err;
+  } finally {
+    registerBtn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

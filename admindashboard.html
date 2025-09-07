@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NutriConnect Admin Dashboard</title>
+  <link href="styleadmin.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script defer src="adminscript.js"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <a href="#" class="sidebar-link" title="Dashboard">
+      <i class="fas fa-home"></i><span class="link-text">Dashboard</span>
+    </a>
+    <a href="#" class="sidebar-link" title="Users">
+      <i class="fas fa-users"></i><span class="link-text">Users</span>
+    </a>
+    <a href="#" class="sidebar-link" title="Nutrition Plans">
+      <i class="fas fa-apple-alt"></i><span class="link-text">Nutrition Plans</span>
+    </a>
+    <a href="#" class="sidebar-link" title="Quizzes">
+      <i class="fas fa-clipboard-list"></i><span class="link-text">Quizzes</span>
+    </a>
+    <a href="#" class="sidebar-link" title="Appointments">
+      <i class="fas fa-calendar-alt"></i><span class="link-text">Appointments</span>
+    </a>
+    <a href="#" class="sidebar-link" title="Feedback">
+      <i class="fas fa-comment-alt"></i><span class="link-text">Feedback</span>
+    </a>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <marquee><h1 id="welcomeMessage"></h1></marquee>
+    <div id="toast"></div>
+
+    <!-- Dashboard Stats -->
+    <div class="stats-cards" id="dashboardSection">
+      <div class="card"><h3>Total Users</h3><p id="totalUsers">0</p></div>
+      <div class="card"><h3>Active Users</h3><p id="activeUsers">0</p></div>
+      <div class="card"><h3>Nutrition Plans</h3><p id="nutritionPlans">0</p></div>
+      <div class="card"><h3>Quizzes Taken</h3><p id="quizzesTaken">0</p></div>
+    </div>
+
+    <!-- Users Management -->
+    <div id="usersSection" style="display:none; margin-top:30px;">
+      <h2>Users Management</h2>
+      <input type="text" id="searchUser" placeholder="Search users..." onkeyup="searchUsers()" />
+      <table id="usersTable">
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Feedback Display -->
+    <div id="feedbackSection" style="display:none; margin-top:30px;">
+      <h2>Feedbacks</h2>
+      <table id="feedbackTable">
+        <thead>
+          <tr><th>ID</th><th>User Email</th><th>Message</th><th>Submitted At</th></tr>
+        </thead>
+        <tbody id="feedbackTableBody"></tbody>
+      </table>
+      <p id="offlineMessage" style="color:red; display:none;">You are offline. Showing cached feedback.</p>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h3>Edit User</h3>
+      <input type="hidden" id="editUserId">
+      <p>Name: <input type="text" id="editUsername"></p>
+      <p>Email: <input type="email" id="editEmail"></p>
+      <p>Role: <input type="text" id="editRole"></p>
+      <p>Status:
+        <select id="editStatus">
+          <option value="Active">Active</option>
+          <option value="Blocked">Blocked</option>
+        </select>
+      </p>
+      <button class="save" onclick="saveEdit()">Save</button>
+      <button class="cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</body>
+</html>

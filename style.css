@@ -1,0 +1,156 @@
+body { 
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  color: #333;
+  background: linear-gradient(270deg, #e0f2f1, #f1f8e9, #fce4ec, #e1f5fe, #f3e5f5);
+  background-size: 1200% 1200%;
+  animation: boom 25s ease infinite;
+}
+
+@keyframes boom {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+header {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(0, 100, 0, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo i {
+  font-size: 28px;
+}
+
+.register-btn {
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #006400;
+  padding: 10px 20px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 6px;
+  margin-right: 80px;
+  transition: background 0.3s ease;
+  text-decoration: none; /* removes underline for <a> */
+  display: inline-block; /* makes <a> look like a button */
+}
+
+.register-btn:hover {
+  background-color: rgba(255, 255, 255, 1);
+}
+
+.video-section, 
+.about, 
+.features, 
+.reviews, 
+.contact, 
+.developers {
+  text-align: center;
+  padding: 40px 20px;
+  margin: 100px auto 20px auto;
+  max-width: 1000px; 
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+}
+
+.video-section {
+  text-align: center;
+  background: rgba(230, 242, 230, 0.7);
+}
+
+.video-player {
+  width: 80%;
+  max-width: 800px;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0px 4px 20px rgba(0, 100, 0, 0.2);
+}
+
+.about h1 {
+  color: #006400;
+  font-size: 32px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.about p {
+  font-size: 18px;
+  max-width: 800px;
+  margin: auto;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.features ul {
+  list-style: none;
+  padding: 0;
+  text-align: center;
+}
+
+.features li {
+  font-size: 18px;
+  margin: 10px 0;
+}
+
+.reviews h2 {
+  font-size: 28px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.review {
+  margin: 20px auto;
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(6px);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.review p {
+  font-size: 18px;
+  font-style: italic;
+}
+
+.review h4 {
+  margin-top: 10px;
+  font-size: 16px;
+  color: #555;
+}
+
+.contact p {
+  margin: 5px 0;
+}
+
+footer {
+  background-color: rgba(0, 100, 0, 0.85);
+  backdrop-filter: blur(8px);
+  color: white;
+  text-align: center;
+  padding: 16px;
+  margin-top: 40px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}

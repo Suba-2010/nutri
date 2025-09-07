@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriConnect Quiz</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        flex-direction: column;
+    }
+    .quiz-container {
+        background: #fff;
+        padding: 25px 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        max-width: 500px;
+        width: 100%;
+        margin-top: 20px;
+    }
+    h2 {
+        color: #3498db;
+        margin-bottom: 20px;
+    }
+    .question {
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+    .options button {
+        display: block;
+        width: 100%;
+        padding: 10px 15px;
+        margin: 8px 0;
+        background-color: #e1f0ff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: 0.3s;
+    }
+    .options button:hover {
+        background-color: #3498db;
+        color: #fff;
+    }
+    #submit-btn {
+        background-color: #2ecc71;
+        color: #fff;
+        font-weight: bold;
+    }
+    #submit-btn:hover {
+        background-color: #27ae60;
+    }
+    .result {
+        font-size: 18px;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-top: 20px;
+    }
+    #langToggle {
+        padding: 8px 12px;
+        cursor: pointer;
+        border: none;
+        background-color: #3498db;
+        color: #fff;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+    #langToggle:hover {
+        background-color: #2980b9;
+    }
+</style>
+</head>
+<body>
+
+<button id="langToggle">தமிழ்</button>
+
+<div class="quiz-container">
+    <h2 id="quizTitle">NutriConnect Quiz</h2>
+    <div id="quiz"></div>
+    <button id="submit-btn">Submit</button>
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+let lang = 'en'; // default language
+
+const quizData = {
+    en: [
+        { question: "Which nutrient is most important for infants 0–6 months?", options: ["Vitamin C", "Breast milk", "Iron tablets", "Whole grains"], answer: "Breast milk" },
+        { question: "Toddlers need more of which nutrient for bone growth?", options: ["Protein", "Calcium", "Vitamin B12", "Vitamin K"], answer: "Calcium" },
+        { question: "Which food is best for adolescents to support growth spurts?", options: ["Sugary snacks", "Nutrient-dense foods", "Soft drinks", "Fast food"], answer: "Nutrient-dense foods" },
+        { question: "Adults should prioritize which nutrient for heart health?", options: ["Saturated fats", "Trans fats", "Healthy fats", "Sugar"], answer: "Healthy fats" },
+        { question: "Older adults should monitor intake of?", options: ["Vitamin D", "Vitamin C", "Protein shakes only", "Iron supplements only"], answer: "Vitamin D" }
+    ],
+    ta: [
+        { question: "0–6 மாதக் குழந்தைகளுக்கு முக்கியமான ஊட்டச்சத்து எது?", options: ["சீமான் வைட்டமின் C", "பால்", "இரும்பு மாத்திரைகள்", "முழு தானியங்கள்"], answer: "பால்" },
+        { question: "குழந்தைகளுக்கு எலும்பு வளர்ச்சிக்காக அதிகம் தேவையான ஊட்டச்சத்து எது?", options: ["புரதம்", "கால்சியம்", "வைட்டமின் B12", "வைட்டமின் K"], answer: "கால்சியம்" },
+        { question: "குட்டிகளுக்கு வளர்ச்சி அதிகரிக்க ஆதரவாக எந்த உணவு சிறந்தது?", options: ["சர்க்கரை உணவுகள்", "ஊட்டச்சத்து நிறைந்த உணவுகள்", "சோப்பர் டிரிங்ஸ்", "ஃபாஸ்ட் ஃபுட்"], answer: "ஊட்டச்சத்து நிறைந்த உணவுகள்" },
+        { question: "வயது முதிர்ந்தவர்களுக்கு இதய ஆரோக்கியத்திற்கு எந்த ஊட்டச்சத்து முக்கியம்?", options: ["செங்கோல் கொழுப்பு", "மாற்று கொழுப்பு", "ஆரோக்கிய கொழுப்பு", "சர்க்கரை"], answer: "ஆரோக்கிய கொழுப்பு" },
+        { question: "வயது முதிர்ந்தவர்கள் எந்த ஊட்டச்சத்துக்களை கவனிக்க வேண்டும்?", options: ["வைட்டமின் D", "வைட்டமின் C", "புரதம் மாத்திரைகள் மட்டும்", "இரும்பு மாத்திரைகள் மட்டும்"], answer: "வைட்டமின் D" }
+    ]
+};
+
+let currentQuiz = 0;
+let score = 0;
+
+const quizEl = document.getElementById('quiz');
+const submitBtn = document.getElementById('submit-btn');
+const resultEl = document.getElementById('result');
+const quizTitle = document.getElementById('quizTitle');
+const langToggle = document.getElementById('langToggle');
+
+function loadQuiz() {
+    const currentData = quizData[lang][currentQuiz];
+    quizEl.innerHTML = `
+        <div class="question">${currentData.question}</div>
+        <div class="options">
+            ${currentData.options.map((option) => `<button onclick="selectOption('${option}')">${option}</button>`).join('')}
+        </div>
+    `;
+}
+
+function selectOption(selected) {
+    if(selected === quizData[lang][currentQuiz].answer) score++;
+    currentQuiz++;
+    if(currentQuiz < quizData[lang].length){
+        loadQuiz();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    quizEl.style.display = 'none';
+    submitBtn.style.display = 'none';
+    const msg = lang === 'en' ? `You scored ${score} out of ${quizData[lang].length}!` : `நீங்கள் ${quizData[lang].length} கேள்விகளில் ${score} சரியான பதில்கள் அளித்தீர்கள்!`;
+    resultEl.innerHTML = msg;
+
+    // Update admin dashboard counter (frontend-only)
+    if (window.opener && typeof window.opener.incrementQuizzesTaken === "function") {
+        window.opener.incrementQuizzesTaken();
+    }
+}
+
+langToggle.addEventListener('click', () => {
+    lang = lang === 'en' ? 'ta' : 'en';
+    quizTitle.textContent = lang === 'en' ? "NutriConnect Quiz" : "NutriConnect கேள்விப்பட்டி";
+    langToggle.textContent = lang === 'en' ? "தமிழ்" : "English";
+    currentQuiz = 0;
+    score = 0;
+    quizEl.style.display = 'block';
+    submitBtn.style.display = 'block';
+    resultEl.innerHTML = '';
+    loadQuiz();
+});
+
+loadQuiz();
+</script>
+
+</body>
+</html>
